@@ -1,0 +1,2078 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LENA AI — Think clearly. Create freely.</title>
+<meta name="description" content="LENA AI 1.0 · Model LENA 2.7-PRO. Ruang kerja untuk berpikir jernih, menulis, membangun, dan belajar.">
+<style>
+/* ============================================================
+   00 · TOKENS
+   ============================================================ */
+:root{
+  --bg:#08080b;
+  --ink:#0B0B0F;
+  --bone:#F0EEE7;
+  --bone2:#E3E0D6;
+  --lime:#D4FF4F;
+  --blue:#3B5BFF;
+  --red:#FF4B2B;
+  --sans:"Inter","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,monospace;
+  --navh:64px;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --ease:cubic-bezier(.22,.9,.24,1);
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--bone);
+  font-family:var(--sans);font-size:16px;-webkit-font-smoothing:antialiased;
+  overflow-x:hidden;font-feature-settings:"kern" 1,"liga" 1;
+}
+img,svg{max-width:100%;display:block}
+button{font-family:inherit}
+a{color:inherit}
+::selection{background:var(--lime);color:var(--ink)}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+
+/* ============================================================
+   01 · LATAR CAIR
+   ============================================================ */
+.blobs{position:fixed;inset:0;z-index:0;overflow:hidden;filter:blur(85px);opacity:.62;pointer-events:none}
+.blobs i{position:absolute;display:block;border-radius:50%;mix-blend-mode:screen;animation:drift 32s ease-in-out infinite alternate}
+.b1{width:64vw;height:64vw;left:-16vw;top:-18vh;background:radial-gradient(circle at 38% 38%,#2F4BFF,transparent 64%)}
+.b2{width:56vw;height:56vw;right:-18vw;top:14vh;background:radial-gradient(circle at 50% 50%,#FF4B2B,transparent 60%);animation-delay:-11s}
+.b3{width:54vw;height:54vw;left:16vw;bottom:-28vh;background:radial-gradient(circle at 50% 50%,#C8FF3D,transparent 64%);animation-delay:-19s;opacity:.5}
+@keyframes drift{to{transform:translate3d(8vw,-6vh,0) scale(1.16)}}
+
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% -20%,rgba(59,91,255,.18),transparent 62%),
+    radial-gradient(80% 60% at 110% 110%,rgba(255,75,43,.11),transparent 62%),
+    radial-gradient(60% 50% at -10% 80%,rgba(212,255,79,.07),transparent 62%);
+}
+.grain{
+  position:fixed;inset:0;z-index:2;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='280' height='280'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='280' height='280' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grainShift 9s steps(5) infinite;
+}
+@keyframes grainShift{
+  0%{transform:translate(0,0)}25%{transform:translate(-2%,1%)}
+  50%{transform:translate(1%,-2%)}75%{transform:translate(-1%,-1%)}100%{transform:translate(0,0)}
+}
+.skip{
+  position:fixed;left:12px;top:-80px;z-index:200;padding:12px 16px;background:var(--lime);color:var(--ink);
+  font:800 11px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;
+  border:3px solid var(--ink);transition:top .2s;
+}
+.skip:focus{top:12px}
+
+/* ============================================================
+   02 · NAVBAR 1 — BRUTALIS
+   ============================================================ */
+.topnav{
+  position:sticky;top:0;z-index:60;
+  background:var(--bone);color:var(--ink);
+  border-bottom:3px solid var(--ink);
+  box-shadow:0 12px 40px rgba(0,0,0,.55);
+}
+.topbar{
+  max-width:1240px;margin:0 auto;
+  display:flex;align-items:center;gap:18px;
+  padding:11px 20px;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex:0 0 auto}
+.mark{
+  width:36px;height:36px;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--lime);color:var(--ink);border:3px solid var(--ink);
+  box-shadow:4px 4px 0 var(--ink);
+  font:800 19px/1 var(--sans);
+}
+.bt{font:800 17px/1 var(--sans);letter-spacing:-.045em;text-transform:uppercase}
+.bt .dot{color:var(--red)}
+.badge{
+  font:800 8.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  background:var(--ink);color:var(--bone);padding:5px 6px;transform:translateY(-2px);
+}
+.tnav{display:flex;gap:2px;margin-left:auto}
+.tlink{
+  font:700 10.5px/1 var(--mono);letter-spacing:.15em;text-transform:uppercase;
+  padding:9px 11px;text-decoration:none;border:2px solid transparent;
+  transition:background .18s,border-color .18s;
+}
+.tlink:hover{background:#fff;border-color:var(--ink)}
+.tlink.active{background:var(--ink);color:var(--lime)}
+.cta-top{
+  display:inline-flex;align-items:center;gap:8px;text-decoration:none;
+  font:800 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  padding:12px 15px;background:var(--blue);color:#fff;
+  border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);
+  transition:transform .16s var(--spring),box-shadow .16s;
+}
+.cta-top:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--ink)}
+.prog{
+  position:absolute;left:0;bottom:-3px;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--lime),var(--blue));
+  transition:width .12s linear;
+}
+
+/* ============================================================
+   03 · NAVBAR 2 — LIQUID GLASS + BOUNCE
+   ============================================================ */
+.subwrap{
+  position:sticky;top:var(--navh);z-index:55;
+  display:flex;justify-content:center;
+  padding:13px 14px;pointer-events:none;
+}
+.subwrap.pop{animation:navPop .62s var(--spring)}
+@keyframes navPop{
+  0%{transform:translateY(0)}
+  30%{transform:translateY(-9px) scale(1.012)}
+  62%{transform:translateY(2px) scale(.999)}
+  100%{transform:translateY(0) scale(1)}
+}
+.subnav{
+  pointer-events:auto;position:relative;
+  display:flex;gap:3px;padding:7px;max-width:100%;
+  overflow-x:auto;overflow-y:hidden;
+  scrollbar-width:none;-ms-overflow-style:none;
+  border-radius:999px;
+  background:
+    linear-gradient(180deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.07) 46%,rgba(255,255,255,.15) 100%);
+  -webkit-backdrop-filter:blur(30px) saturate(200%) brightness(1.14) contrast(1.05);
+  backdrop-filter:blur(30px) saturate(200%) brightness(1.14) contrast(1.05);
+  border:1px solid rgba(255,255,255,.46);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.92),
+    inset 0 -1px 0 rgba(255,255,255,.2),
+    inset 0 0 34px rgba(170,200,255,.13),
+    inset 0 -14px 24px rgba(0,0,0,.16),
+    0 22px 54px rgba(0,0,0,.62),
+    0 0 0 1px rgba(0,0,0,.55),
+    0 0 60px rgba(59,91,255,.18);
+}
+.subnav::-webkit-scrollbar{display:none}
+/* kilau atas */
+.subnav::before{
+  content:"";position:absolute;left:10%;right:10%;top:1px;height:42%;
+  border-radius:999px 999px 40% 40%;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,0));
+  opacity:.5;filter:blur(1px);
+}
+/* sorot mengikuti kursor */
+.subnav::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:radial-gradient(200px 90px at var(--mx,50%) var(--my,20%),rgba(255,255,255,.5),transparent 68%);
+  opacity:0;transition:opacity .35s var(--ease);mix-blend-mode:overlay;
+}
+.subnav:hover::after{opacity:1}
+.glider{
+  position:absolute;left:0;top:7px;height:calc(100% - 14px);width:70px;
+  border-radius:999px;z-index:0;
+  background:linear-gradient(180deg,var(--lime),#B4E42E);
+  box-shadow:0 6px 20px rgba(212,255,79,.38),inset 0 1px 0 rgba(255,255,255,.85),inset 0 -2px 6px rgba(0,0,0,.16);
+  transition:transform .55s var(--spring),width .55s var(--spring);
+}
+.pill{
+  position:relative;z-index:1;flex:0 0 auto;white-space:nowrap;
+  text-decoration:none;
+  font:700 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:rgba(255,255,255,.8);padding:12px 14px;border-radius:999px;
+  border:1px solid transparent;
+  transition:color .25s var(--ease),background .25s,transform .25s var(--spring),border-color .25s;
+  animation:bob 3.9s ease-in-out infinite;
+}
+.pill:nth-child(2){animation-delay:-.36s}
+.pill:nth-child(3){animation-delay:-.72s}
+.pill:nth-child(4){animation-delay:-1.08s}
+.pill:nth-child(5){animation-delay:-1.44s}
+.pill:nth-child(6){animation-delay:-1.8s}
+.pill:nth-child(7){animation-delay:-2.16s}
+.pill:nth-child(8){animation-delay:-2.52s}
+.pill:nth-child(9){animation-delay:-2.88s}
+.pill:nth-child(10){animation-delay:-3.24s}
+.pill:nth-child(11){animation-delay:-3.6s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3.5px)}}
+.pill:hover{
+  color:#fff;background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.45);
+  animation:hop .55s var(--spring) both;
+}
+@keyframes hop{
+  0%{transform:translateY(0)}
+  38%{transform:translateY(-10px)}
+  68%{transform:translateY(2px)}
+  100%{transform:translateY(0)}
+}
+.pill.active{color:var(--ink);font-weight:800;animation:none;border-color:transparent}
+.pill.active:hover{background:transparent;transform:translateY(-2px)}
+
+/* ============================================================
+   04 · LAYOUT & TIPOGRAFI
+   ============================================================ */
+main{position:relative;z-index:1}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px;position:relative;z-index:1}
+section.page{display:none;padding-bottom:50px}
+section.page.active{display:block}
+section.page.active > .wrap > *{animation:riseIn .6s var(--ease) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+.eyebrow{
+  display:flex;align-items:center;gap:10px;margin:0 0 14px;
+  font:800 10.5px/1 var(--mono);letter-spacing:.24em;text-transform:uppercase;color:var(--lime);
+}
+.eyebrow::before{content:"";width:26px;height:2px;background:currentColor;flex:0 0 auto}
+.eyebrow.dark{color:var(--blue)}
+.eyebrow.dark::before{background:var(--blue)}
+
+h1,h2,h3,h4{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:-.035em;line-height:1.02}
+h2{font-size:clamp(24px,3.6vw,40px)}
+h3{font-size:clamp(16px,1.9vw,21px);letter-spacing:-.02em;margin:34px 0 12px}
+h4{font-size:13.5px;letter-spacing:.02em;line-height:1.3}
+p{line-height:1.68;margin:0 0 14px}
+small{font-size:12.5px}
+
+/* BUTTONS */
+.btn{
+  display:inline-flex;align-items:center;gap:10px;text-decoration:none;cursor:pointer;
+  font:800 11.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  padding:16px 20px;border-radius:0;transition:transform .18s var(--spring),box-shadow .18s,background .2s;
+}
+.btn-lime{background:var(--lime);color:var(--ink);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.btn-lime:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+.btn-blue{background:var(--blue);color:#fff;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.btn-blue:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+.btn-glass{
+  color:#fff;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.22),rgba(255,255,255,.045));
+  -webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);
+  border:1px solid rgba(255,255,255,.42);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 16px 36px rgba(0,0,0,.42);
+}
+.btn-glass:hover{background:rgba(255,255,255,.24);transform:translateY(-3px)}
+.btn-dark{background:var(--ink);color:var(--bone);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--lime)}
+.btn-dark:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--lime)}
+
+/* ============================================================
+   05 · HERO
+   ============================================================ */
+.hero{
+  display:grid;grid-template-columns:1.12fr .88fr;gap:clamp(24px,4vw,52px);
+  align-items:center;padding:clamp(36px,5vw,64px) 0 clamp(20px,3vw,34px);
+}
+.kicker{
+  display:inline-flex;align-items:center;gap:9px;margin:0 0 22px;
+  padding:9px 13px;border-radius:999px;
+  font:700 10px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;
+  color:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.26);
+  background:rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+}
+.dot-live{width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+.display{
+  font-size:clamp(42px,7vw,92px);line-height:.9;letter-spacing:-.05em;margin:0;
+}
+.grad{
+  background:linear-gradient(100deg,#D4FF4F 0%,#3B5BFF 48%,#FF4B2B 88%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lede{max-width:50ch;margin:22px 0 0;font-size:clamp(14.5px,1.5vw,17px);line-height:1.65;color:rgba(255,255,255,.74)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.stats{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:0;
+  margin-top:38px;border:1px solid rgba(255,255,255,.18);
+  border-radius:14px;overflow:hidden;
+  background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02));
+  -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+}
+.stat{padding:14px 12px;border-right:1px solid rgba(255,255,255,.12)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font:800 20px/1 var(--mono);letter-spacing:-.02em;color:var(--lime)}
+.stat span{display:block;margin-top:5px;font:700 8.5px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+
+/* DEMO CHAT */
+.demo{border-radius:20px;padding:0;overflow:hidden}
+.demo-top{
+  display:flex;align-items:center;gap:9px;padding:13px 16px;
+  border-bottom:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.02));
+}
+.dots{display:flex;gap:5px}
+.dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i:nth-child(1){background:var(--red)}
+.dots i:nth-child(2){background:var(--lime)}
+.demo-title{font:700 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.8)}
+.live{
+  margin-left:auto;font:700 8.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  color:var(--lime);display:flex;align-items:center;gap:5px;
+}
+.live::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lime);box-shadow:0 0 8px var(--lime)}
+.demo-body{padding:16px;display:grid;gap:11px;background:rgba(6,6,10,.32)}
+.bubble{font-size:12.5px;line-height:1.55;padding:11px 13px;border-radius:12px;max-width:100%}
+.bubble.me{margin-left:auto;background:rgba(212,255,79,.14);border:1px solid rgba(212,255,79,.36);color:rgba(255,255,255,.92);border-bottom-right-radius:4px}
+.bubble.ai{background:rgba(255,255,255,.075);border:1px solid rgba(255,255,255,.14);border-bottom-left-radius:4px}
+.bubble b{display:block;font:800 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--lime);margin-bottom:8px}
+.bubble ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.bubble li{position:relative;padding-left:13px;font-size:12px;color:rgba(255,255,255,.8)}
+.bubble li::before{content:"";position:absolute;left:0;top:6px;width:4px;height:4px;background:var(--lime);border-radius:1px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.chips span{font:700 8px/1 var(--mono);letter-spacing:.1em;padding:5px 6px;border-radius:4px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.65)}
+.typing{display:flex;gap:4px;padding-left:4px}
+.typing i{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.4);animation:type 1.3s ease-in-out infinite}
+.typing i:nth-child(2){animation-delay:.16s}
+.typing i:nth-child(3){animation-delay:.32s}
+@keyframes type{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.demo-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 15px;border-top:1px solid rgba(255,255,255,.14);
+  font:700 8.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);
+}
+
+/* ============================================================
+   06 · MARQUEE
+   ============================================================ */
+.marquee{
+  margin:14px 0 6px;overflow:hidden;
+  background:var(--lime);color:var(--ink);
+  border-top:3px solid var(--ink);border-bottom:3px solid var(--ink);
+  transform:rotate(-1.2deg) scale(1.03);
+}
+.marquee-track{display:flex;gap:0;width:max-content;animation:slide 26s linear infinite}
+.marquee-track span,.marquee-track i{
+  display:block;padding:11px 20px;font:800 12px/1 var(--mono);
+  letter-spacing:.22em;text-transform:uppercase;font-style:normal;white-space:nowrap;
+}
+.marquee-track i{color:var(--red);padding:11px 0}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============================================================
+   07 · SHEET BRUTALIS
+   ============================================================ */
+.sheet{
+  position:relative;background:var(--bone);color:var(--ink);
+  border:3px solid var(--ink);border-radius:4px;
+  padding:clamp(20px,3.2vw,44px);margin:0 0 36px;
+  box-shadow:12px 12px 0 var(--lime),0 44px 90px rgba(0,0,0,.6);
+}
+.sheet.dark{
+  background:#0c0c11;color:var(--bone);border-color:#000;
+  box-shadow:12px 12px 0 var(--blue),0 44px 90px rgba(0,0,0,.6);
+}
+.sheet.dark .eyebrow{color:var(--lime)}
+.sheet.dark p{color:rgba(255,255,255,.72)}
+.sh-head{
+  display:flex;gap:18px;align-items:flex-start;
+  border-bottom:3px solid currentColor;padding-bottom:20px;margin-bottom:26px;
+}
+.sheet.dark .sh-head{border-color:rgba(255,255,255,.2)}
+.sh-num{
+  font:800 clamp(38px,5.6vw,64px)/.8 var(--sans);
+  color:transparent;-webkit-text-stroke:2.5px var(--ink);flex:0 0 auto;letter-spacing:-.04em;
+}
+.sheet.dark .sh-num{-webkit-text-stroke:2.5px rgba(255,255,255,.7)}
+.sheet .lead{font-size:clamp(14px,1.4vw,16.5px);color:#3a3a42;max-width:66ch;line-height:1.7}
+.sheet.dark .lead{color:rgba(255,255,255,.75)}
+.sheet h3 .accent{color:var(--blue)}
+hr.rule{border:0;border-top:3px solid var(--ink);margin:30px 0}
+.sheet.dark hr.rule{border-color:rgba(255,255,255,.18)}
+
+/* ============================================================
+   08 · KARTU BRUTALIS
+   ============================================================ */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(228px,1fr));gap:16px;margin:20px 0}
+.bcard{
+  position:relative;background:#fff;border:3px solid var(--ink);
+  box-shadow:6px 6px 0 var(--ink);padding:18px;
+  transition:transform .18s var(--ease),box-shadow .18s var(--ease);
+}
+.bcard:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+.bcard .n{font:800 9.5px/1 var(--mono);letter-spacing:.2em;color:var(--blue);display:block;margin-bottom:11px}
+.bcard h4{margin-bottom:7px}
+.bcard p{margin:0;font-size:13px;line-height:1.55;color:#46464e}
+.bcard.lime{background:var(--lime)}
+.bcard.lime .n{color:var(--ink);opacity:.6}
+.bcard.darkink{background:var(--ink);color:var(--bone)}
+.bcard.darkink p{color:rgba(255,255,255,.7)}
+.bcard.darkink .n{color:var(--lime)}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:12px}
+.tag{
+  font:700 8.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;
+  padding:5px 7px;border:2px solid var(--ink);background:var(--bone2);
+}
+.tag.lime{background:var(--lime)}
+.tag.blue{background:var(--blue);color:#fff}
+.tag.ghost{background:transparent;border-color:rgba(255,255,255,.3);color:rgba(255,255,255,.7)}
+
+/* ============================================================
+   09 · KARTU GLASS
+   ============================================================ */
+.glassgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.glass{
+  position:relative;overflow:hidden;border-radius:18px;padding:22px;
+  background:linear-gradient(155deg,rgba(255,255,255,.15),rgba(255,255,255,.038));
+  -webkit-backdrop-filter:blur(26px) saturate(185%);
+  backdrop-filter:blur(26px) saturate(185%);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55),
+    inset 0 -1px 0 rgba(255,255,255,.07),
+    0 26px 52px rgba(0,0,0,.46);
+  transition:transform .4s var(--ease),border-color .3s,box-shadow .4s;
+}
+.glass::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(230px 170px at var(--mx,50%) var(--my,0%),rgba(255,255,255,.24),transparent 66%);
+  opacity:0;transition:opacity .35s var(--ease);
+}
+.glass:hover::before{opacity:1}
+.glass:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 34px 62px rgba(0,0,0,.5)}
+.glass .gn{display:block;font:800 9.5px/1 var(--mono);letter-spacing:.22em;color:var(--lime);margin-bottom:13px}
+.glass h3{font-size:14.5px;margin:0 0 7px;line-height:1.28}
+.glass p{margin:0;font-size:13px;line-height:1.56;color:rgba(255,255,255,.72)}
+
+/* BAND GELAP */
+.darkband{padding:6px 0 40px}
+.band-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;
+  border-bottom:3px solid rgba(255,255,255,.14);padding-bottom:16px;margin-bottom:24px;
+}
+.band-head h2{color:var(--bone)}
+.band-head p{margin:6px 0 0;font-size:13.5px;color:rgba(255,255,255,.55);max-width:52ch}
+
+/* ============================================================
+   10 · PAGE HEADER
+   ============================================================ */
+.phead{
+  display:grid;grid-template-columns:1fr 190px;gap:26px;align-items:end;
+  padding:clamp(30px,4.4vw,52px) 0 24px;
+  border-bottom:3px solid rgba(255,255,255,.13);
+}
+.phead h1{font-size:clamp(28px,5vw,58px);line-height:.96}
+.phead .ph-lede{max-width:62ch;margin:16px 0 0;font-size:clamp(13.5px,1.4vw,15.5px);line-height:1.62;color:rgba(255,255,255,.66)}
+.ph-meta{
+  align-self:end;justify-self:end;text-align:right;
+  padding:16px 18px;border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
+  -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 20px 44px rgba(0,0,0,.4);
+}
+.ph-meta b{display:block;font:800 22px/1 var(--mono);letter-spacing:-.02em;color:var(--lime)}
+.ph-meta span{display:block;margin-top:6px;font:700 8.5px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.5)}
+
+/* ============================================================
+   11 · LIST, STEP, TABEL
+   ============================================================ */
+ul.brut{list-style:none;margin:16px 0;padding:0;display:grid;gap:9px}
+ul.brut li{
+  position:relative;padding:12px 14px 12px 40px;
+  background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  font-size:13.5px;line-height:1.55;
+}
+ul.brut li::before{
+  content:"→";position:absolute;left:12px;top:10px;
+  font:800 13px/1 var(--mono);color:var(--blue);
+}
+.sheet.dark ul.brut li{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.2);box-shadow:4px 4px 0 rgba(255,255,255,.14);color:rgba(255,255,255,.85)}
+.sheet.dark ul.brut li::before{color:var(--lime)}
+
+.steps{display:grid;margin:22px 0}
+.step{
+  display:grid;grid-template-columns:62px 1fr;
+  border:3px solid var(--ink);background:#fff;margin-bottom:-3px;
+  transition:background .2s,transform .2s var(--ease);
+}
+.step:hover{background:#fffdf6;transform:translateX(4px)}
+.step .sn{
+  display:grid;place-items:center;border-right:3px solid var(--ink);
+  font:800 21px/1 var(--sans);background:var(--lime);
+}
+.step .sb{padding:15px 17px}
+.step .sb b{display:block;font-size:13px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:5px}
+.step .sb span{font-size:13px;color:#46464e;line-height:1.55}
+
+.tablewrap{overflow-x:auto;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);background:#fff;margin:20px 0}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+th,td{text-align:left;padding:12px 14px;border-bottom:2px solid var(--ink);vertical-align:top}
+th{background:var(--ink);color:var(--bone);font:700 9.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+tbody tr:hover{background:#fbfaf5}
+td strong{font-weight:800}
+.ok{color:#1c7d3a;font-weight:800}
+.no{color:#9a9a9a;font-weight:700}
+
+/* ============================================================
+   12 · TABS
+   ============================================================ */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+.tab{
+  font:800 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  padding:12px 15px;background:#fff;color:var(--ink);
+  border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);
+  cursor:pointer;transition:transform .16s,box-shadow .16s,background .2s,color .2s;
+}
+.tab:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.tab.active{background:var(--ink);color:var(--lime);box-shadow:4px 4px 0 var(--lime)}
+.tabpane{display:none}
+.tabpane.active{display:block;animation:fadeUp .4s var(--ease)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   13 · ANATOMI PROMPT
+   ============================================================ */
+.prompt-card{
+  background:#0c0c11;color:var(--bone);border:3px solid var(--ink);
+  box-shadow:7px 7px 0 var(--ink);padding:22px;margin:18px 0;
+  font:500 13.5px/1.9 var(--mono);
+}
+.prompt-card .pl{display:block;padding:3px 0}
+.hl-a{color:var(--lime);border-bottom:2px solid var(--lime)}
+.hl-b{color:#8FA5FF;border-bottom:2px solid var(--blue)}
+.hl-c{color:#FF9C86;border-bottom:2px solid var(--red)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.legend span{display:inline-flex;align-items:center;gap:7px;color:#4a4a52}
+.legend i{width:10px;height:10px;display:block}
+.legend .la{background:var(--lime)}
+.legend .lb{background:var(--blue)}
+.legend .lc{background:var(--red)}
+
+/* ============================================================
+   14 · STUDI KASUS
+   ============================================================ */
+.case{border:3px solid var(--ink);background:#fff;box-shadow:6px 6px 0 var(--ink);padding:22px;margin-bottom:18px}
+.case-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.case-top .idx{font:800 10px/1 var(--mono);letter-spacing:.18em;background:var(--ink);color:var(--lime);padding:7px 9px}
+.case-top h4{font-size:15px;text-transform:uppercase}
+.case p{font-size:13.5px;color:#3f3f47;margin:0 0 12px;line-height:1.6}
+.case .kv{display:grid;grid-template-columns:110px 1fr;gap:6px 14px;font-size:12.5px;border-top:2px dashed #cfccc3;padding-top:12px}
+.case .kv b{font:800 9px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#7a7a84}
+.case .kv span{color:#2f2f37}
+
+/* ============================================================
+   15 · STACK LAYERS
+   ============================================================ */
+.stack{display:grid;gap:0;margin:22px 0}
+.layer{
+  display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;
+  padding:15px 17px;border:3px solid var(--ink);
+  background:linear-gradient(160deg,#fff,#f5f3ec);
+  box-shadow:5px 5px 0 var(--ink);margin-bottom:-3px;
+}
+.layer b{font-size:12.5px;text-transform:uppercase;letter-spacing:.03em}
+.layer span{font:700 9px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#60606a}
+.layer.alt{background:var(--ink);color:var(--bone)}
+.layer.alt span{color:rgba(255,255,255,.55)}
+.layer.hl{background:var(--lime)}
+.layer.hl span{color:#3a4a10}
+.arrow{text-align:center;font:800 12px/1 var(--mono);color:var(--blue);padding:5px 0}
+
+/* ============================================================
+   16 · HARGA
+   ============================================================ */
+.switch{display:inline-flex;gap:0;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink);margin:0 0 24px;background:#fff}
+.sw{
+  font:800 10px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  padding:13px 18px;background:transparent;color:var(--ink);border:0;cursor:pointer;
+  transition:background .2s,color .2s;
+}
+.sw em{font-style:normal;display:block;font-size:7.5px;letter-spacing:.1em;margin-top:4px;opacity:.65}
+.sw.active{background:var(--ink);color:var(--lime)}
+.pricegrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:6px 0 26px}
+.price{
+  display:flex;flex-direction:column;padding:22px;
+  border:3px solid var(--ink);background:#fff;box-shadow:7px 7px 0 var(--ink);
+  transition:transform .18s var(--ease);
+}
+.price:hover{transform:translateY(-4px)}
+.price.hot{background:var(--ink);color:var(--bone);box-shadow:7px 7px 0 var(--lime)}
+.price .pt{font:800 9.5px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--blue);margin-bottom:14px}
+.price.hot .pt{color:var(--lime)}
+.price .amount{font:800 clamp(28px,3.8vw,42px)/1 var(--sans);letter-spacing:-.045em}
+.price .amount .cur{font-size:.55em;vertical-align:.16em;margin-right:2px}
+.price small{display:block;margin-top:8px;font:700 9.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#77777f}
+.price.hot small{color:rgba(255,255,255,.55)}
+.price ul{list-style:none;margin:20px 0;padding:0;display:grid;gap:9px;font-size:13px;flex:1}
+.price li{position:relative;padding-left:18px;line-height:1.45}
+.price li::before{content:"";position:absolute;left:0;top:6px;width:7px;height:7px;background:var(--blue)}
+.price.hot li::before{background:var(--lime)}
+.pbtn{
+  display:block;text-align:center;text-decoration:none;
+  font:800 10.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  padding:14px;background:var(--lime);color:var(--ink);border:3px solid var(--ink);
+  transition:transform .16s,box-shadow .16s;
+}
+.pbtn:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.price.hot .pbtn{border-color:var(--lime)}
+
+/* ============================================================
+   17 · CHANGELOG
+   ============================================================ */
+.rel{border-left:3px solid var(--ink);padding:0 0 26px 26px;position:relative}
+.rel:last-child{padding-bottom:0}
+.rel::before{
+  content:"";position:absolute;left:-10px;top:2px;width:15px;height:15px;
+  background:var(--lime);border:3px solid var(--ink);
+}
+.rel.latest::before{background:var(--blue)}
+.rel-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;margin-bottom:8px}
+.ver{font:800 14px/1 var(--mono);letter-spacing:.04em}
+.date{font:700 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#7a7a84}
+.rel h4{font-size:14px;text-transform:uppercase;margin:0 0 8px}
+.rel ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.rel li{position:relative;padding-left:16px;font-size:13px;line-height:1.55;color:#3f3f47}
+.rel li::before{content:"+";position:absolute;left:0;font:800 12px/1.5 var(--mono);color:var(--blue)}
+
+/* ============================================================
+   18 · FAQ
+   ============================================================ */
+.faq-tools{display:grid;gap:12px;margin:0 0 20px}
+.search{
+  width:100%;padding:14px 15px;font-family:inherit;font-size:13.5px;
+  border:3px solid var(--ink);background:#fff;outline:none;
+  transition:box-shadow .18s,transform .18s;
+}
+.search:focus{box-shadow:5px 5px 0 var(--lime);transform:translate(-1px,-1px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{
+  font:800 9.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;
+  padding:9px 12px;background:#fff;border:3px solid var(--ink);cursor:pointer;
+  transition:background .18s,color .18s;
+}
+.chip:hover{background:#f4f2e9}
+.chip.active{background:var(--ink);color:var(--lime)}
+details.faq{border:3px solid var(--ink);background:#fff;box-shadow:5px 5px 0 var(--ink);margin-bottom:-3px}
+details.faq summary{
+  list-style:none;cursor:pointer;position:relative;
+  padding:15px 44px 15px 15px;font-size:13.5px;font-weight:800;line-height:1.4;
+}
+details.faq summary::-webkit-details-marker{display:none}
+details.faq summary::after{
+  content:"+";position:absolute;right:15px;top:50%;transform:translateY(-50%);
+  font:800 18px/1 var(--mono);color:var(--blue);transition:transform .2s;
+}
+details.faq[open] summary::after{content:"–";transform:translateY(-50%) rotate(180deg)}
+details.faq .fa{
+  padding:0 15px 16px;font-size:13px;line-height:1.65;color:#41414a;
+  border-top:2px dashed #d3d0c6;margin-top:0;padding-top:13px;
+}
+.empty-faq{display:none;padding:16px;border:3px dashed #b9b6ac;font:700 12px/1.5 var(--mono);color:#6c6c75}
+.empty-faq.show{display:block}
+
+/* ============================================================
+   19 · FORM
+   ============================================================ */
+.contact-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:26px;margin-top:6px}
+.form{display:grid;gap:14px}
+.field{display:grid;gap:7px}
+.field label{font:800 9.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.field input,.field textarea,.field select{
+  font-family:inherit;font-size:13.5px;padding:13px 14px;
+  border:3px solid var(--ink);background:#fff;color:var(--ink);
+  outline:none;border-radius:0;width:100%;
+  transition:box-shadow .18s,transform .18s,border-color .18s;
+}
+.field textarea{resize:vertical;min-height:120px}
+.field input:focus,.field textarea:focus,.field select:focus{
+  box-shadow:5px 5px 0 var(--lime);transform:translate(-1px,-1px);
+}
+.field.bad input,.field.bad textarea{border-color:var(--red);box-shadow:5px 5px 0 var(--red)}
+.err{font:700 9px/1.4 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--red);display:none}
+.field.bad .err{display:block}
+.form .btn{justify-self:start}
+.msg{
+  display:none;padding:14px;border:3px solid var(--ink);background:var(--lime);
+  font:700 11px/1.6 var(--mono);letter-spacing:.06em;
+}
+.msg.show{display:block;animation:pop2 .45s var(--spring)}
+@keyframes pop2{from{transform:scale(.96);opacity:0}to{transform:scale(1);opacity:1}}
+.aside-card{border:3px solid var(--ink);background:#fff;box-shadow:6px 6px 0 var(--ink);padding:18px;margin-bottom:14px}
+.aside-card h4{margin-bottom:10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.aside-card p{font-size:13px;line-height:1.6;color:#45454d;margin:0}
+.aside-card .kv{display:grid;gap:9px;margin-top:4px}
+.aside-card .kv div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;border-bottom:1px dashed #d3d0c6;padding-bottom:8px}
+.aside-card .kv div:last-child{border-bottom:0;padding-bottom:0}
+.aside-card .kv b{font:800 9px/1.7 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#7a7a84}
+
+/* ============================================================
+   20 · REVEAL
+   ============================================================ */
+html.js .rv{opacity:0;transform:translateY(20px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+html.js .rv.in{opacity:1;transform:none}
+.rv[data-d="1"]{transition-delay:.08s}
+.rv[data-d="2"]{transition-delay:.16s}
+.rv[data-d="3"]{transition-delay:.24s}
+.rv[data-d="4"]{transition-delay:.32s}
+
+/* ============================================================
+   21 · FOOTER
+   ============================================================ */
+footer{
+  position:relative;z-index:1;margin-top:30px;
+  border-top:3px solid #000;background:#0a0a0e;
+  padding:46px 20px 26px;
+}
+.fwrap{max-width:1240px;margin:0 auto}
+.fbig{
+  margin:0 0 30px;font-size:clamp(30px,7vw,80px);line-height:.92;letter-spacing:-.05em;
+  color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.42);text-transform:uppercase;
+}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:24px;padding-bottom:26px;border-bottom:1px solid rgba(255,255,255,.13)}
+.fcol h5{margin:0 0 12px;font:800 9px/1 var(--mono);letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+.fcol a{display:block;text-decoration:none;font-size:13px;color:rgba(255,255,255,.74);padding:5px 0;transition:color .18s,transform .18s}
+.fcol a:hover{color:var(--lime);transform:translateX(3px)}
+.fbottom{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding-top:18px}
+.fbottom small{font:700 9px/1.6 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.38)}
+.top-btn{
+  text-decoration:none;font:800 9px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;
+  padding:11px 14px;border:2px solid rgba(255,255,255,.3);color:rgba(255,255,255,.8);
+  transition:background .2s,color .2s,border-color .2s;
+}
+.top-btn:hover{background:var(--lime);color:var(--ink);border-color:var(--lime)}
+
+/* ============================================================
+   22 · RESPONSIF
+   ============================================================ */
+@media (max-width:1060px){
+  .hero{grid-template-columns:1fr;gap:34px}
+  .hero-visual{order:2}
+  .contact-grid{grid-template-columns:1fr}
+  .phead{grid-template-columns:1fr}
+  .ph-meta{justify-self:start;text-align:left}
+}
+@media (max-width:920px){
+  .tnav{display:none}
+  .badge{display:none}
+  .cta-top{margin-left:auto}
+}
+@media (max-width:760px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat:nth-child(2){border-right:0}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid rgba(255,255,255,.12)}
+  .sheet{box-shadow:7px 7px 0 var(--lime),0 30px 60px rgba(0,0,0,.55)}
+  .sheet.dark{box-shadow:7px 7px 0 var(--blue),0 30px 60px rgba(0,0,0,.55)}
+  .case .kv{grid-template-columns:1fr;gap:2px}
+  .case .kv b{margin-top:8px}
+}
+@media (max-width:560px){
+  .topbar{padding:10px 14px;gap:10px}
+  .mark{width:31px;height:31px;font-size:16px;box-shadow:3px 3px 0 var(--ink)}
+  .bt{font-size:15px}
+  .cta-top{padding:10px 11px;font-size:9.5px}
+  .subwrap{padding:10px 9px}
+  .subnav{padding:6px;border-radius:18px}
+  .glider{display:none}
+  .pill{padding:10px 11px;font-size:9px;letter-spacing:.1em;border-radius:12px}
+  .pill.active{background:var(--lime);color:var(--ink)}
+  .step{grid-template-columns:48px 1fr}
+  .step .sn{font-size:17px}
+  .sh-head{flex-direction:column;gap:8px}
+  .pricegrid{grid-template-columns:1fr}
+  h2{font-size:22px}
+  .fbottom{flex-direction:column;align-items:flex-start}
+  .wrap{padding-left:16px;padding-right:16px}
+  .hero{padding-top:28px;gap:26px}
+  .display{font-size:clamp(40px,13vw,64px)}
+  .hero-cta{display:grid;grid-template-columns:1fr;gap:10px}
+  .hero-cta .btn{justify-content:center;min-height:48px;text-align:center;padding:15px 14px}
+  .cta-top{min-height:44px}
+  .subwrap{top:var(--navh)}
+  .sheet{margin-left:0;margin-right:4px;padding:20px 17px}
+  .grid,.glassgrid{grid-template-columns:1fr}
+  .tablewrap{max-width:100%}
+  .chat-ai-float{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:50px;padding:0 17px;font-size:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  html{scroll-behavior:auto}
+  html.js .rv{opacity:1;transform:none}
+}
+.chat-ai-float{
+  position:fixed;right:22px;bottom:22px;z-index:100;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-height:54px;padding:0 21px;border:3px solid var(--ink);
+  background:var(--lime);color:var(--ink);box-shadow:6px 6px 0 var(--ink);
+  text-decoration:none;font:800 11px/1 var(--mono);letter-spacing:.13em;text-transform:uppercase;
+  transition:transform .18s var(--spring),box-shadow .18s;
+}
+.chat-ai-float:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js');</script>
+
+<a class="skip" href="#main">Lewati ke konten</a>
+<div class="blobs" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ================= NAVBAR 1 · BRUTALIS ================= -->
+<header class="topnav" id="topnav">
+  <div class="topbar">
+    <a href="#home" class="brand" aria-label="LENA AI, beranda">
+      <span class="mark" aria-hidden="true">L</span>
+      <span class="bt">Lena<span class="dot">.</span>Ai</span>
+      <span class="badge">2.7-PRO</span>
+    </a>
+    <nav class="tnav" aria-label="Navigasi utama">
+      <a class="tlink" href="#tentang">Tentang</a>
+      <a class="tlink" href="#kemampuan">Kemampuan</a>
+      <a class="tlink" href="#harga">Harga</a>
+      <a class="tlink" href="#faq">FAQ</a>
+    </nav>
+    <a class="cta-top" href="https://lena-ai-2-5.lovable.app/">Chat AI <span aria-hidden="true">↗</span></a>
+  </div>
+  <i class="prog" id="prog" aria-hidden="true"></i>
+</header>
+
+<!-- ================= NAVBAR 2 · LIQUID GLASS + BOUNCE ================= -->
+<div class="subwrap" id="subwrap">
+  <nav class="subnav" id="subnav" aria-label="Navigasi halaman">
+    <span class="glider" id="glider" aria-hidden="true"></span>
+    <a class="pill" href="#home">Beranda</a>
+    <a class="pill" href="#tentang">Tentang</a>
+    <a class="pill" href="#kemampuan">Kemampuan</a>
+    <a class="pill" href="#alur">Alur</a>
+    <a class="pill" href="#kasus">Kasus</a>
+    <a class="pill" href="#teknologi">Teknologi</a>
+    <a class="pill" href="#harga">Harga</a>
+    <a class="pill" href="#rilis">Rilis</a>
+    <a class="pill" href="#faq">FAQ</a>
+    <a class="pill" href="#kontak">Kontak</a>
+  </nav>
+</div>
+
+<main id="main">
+
+<!-- ============================================================
+     HALAMAN 01 · BERANDA
+     ============================================================ -->
+<section class="page active" id="home">
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="kicker"><span class="dot-live"></span> LENA AI 1.0 · Model 2.7-PRO</p>
+        <h1 class="display">Berpikir<br>jernih.<br><span class="grad">Berkarya<br>bebas.</span></h1>
+        <p class="lede">
+          Ruang kerja untuk menulis, membangun, menganalisis, dan belajar.
+          LENA AI menyusun jawaban yang langsung bisa dipakai — bukan sekadar panjang.
+        </p>
+        <div class="hero-cta">
+          <a class="btn btn-lime" href="#kemampuan">Jelajahi kemampuan</a>
+          <a class="btn btn-glass" href="https://lena-ai-2-5.lovable.app/">Chat AI sekarang <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="stats" aria-label="Ringkasan produk">
+          <div class="stat"><b data-count="10">0</b><span>Halaman</span></div>
+          <div class="stat"><b data-count="12">0</b><span>Kapabilitas</span></div>
+          <div class="stat"><b data-count="3">0</b><span>Tingkat akses</span></div>
+          <div class="stat"><b data-count="0">0</b><span>Biaya tersembunyi</span></div>
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <div class="glass demo" role="img" aria-label="Ilustrasi percakapan dengan LENA AI">
+          <div class="demo-top">
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="demo-title">Lena 2.7-Pro</span>
+            <span class="live">Aktif</span>
+          </div>
+          <div class="demo-body">
+            <div class="bubble me">Ringkas rapat 40 menit ini jadi 3 poin, lalu buat tabel action item-nya.</div>
+            <div class="bubble ai">
+              <b>Ringkasan</b>
+              <ul>
+                <li>Fokus kuartal digeser ke retensi pengguna.</li>
+                <li>Rilis ditunda satu minggu untuk uji coba terbatas.</li>
+                <li>Anggaran desain dialihkan ke riset pengguna.</li>
+              </ul>
+              <div class="chips"><span>#ringkasan</span><span>#tabel</span><span>#action-item</span></div>
+            </div>
+            <div class="typing" aria-hidden="true"><i></i><i></i><i></i></div>
+          </div>
+          <div class="demo-foot">
+            <span>Markdown · Tabel · PDF</span>
+            <span>9 format</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+      <span>Think clearly</span><i>◆</i><span>Create freely</span><i>◆</i><span>Lena 2.7-PRO</span><i>◆</i><span>Liquid glass</span><i>◆</i><span>Brutalist</span><i>◆</i>
+      <span>Think clearly</span><i>◆</i><span>Create freely</span><i>◆</i><span>Lena 2.7-PRO</span><i>◆</i><span>Liquid glass</span><i>◆</i><span>Brutalist</span><i>◆</i>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sheet">
+      <div class="sh-head">
+        <span class="sh-num">01</span>
+        <div>
+          <p class="eyebrow dark">Kenapa LENA</p>
+          <h2>Empat alasan sebelum kamu mengetik</h2>
+        </div>
+      </div>
+
+      <p class="lead">
+        LENA AI dibangun di sekitar satu gagasan: jawaban yang berguna dimulai dari pemahaman yang benar.
+        Bukan menebak cepat, tapi membaca konteks lalu menyusun hasil yang bisa langsung dipakai.
+      </p>
+
+      <div class="grid" style="margin-top:26px">
+        <div class="bcard rv">
+          <span class="n">01 / Format</span>
+          <h4>Terstruktur sejak awal</h4>
+          <p>Kesimpulan dulu, detail kemudian. Poin, tabel, dan langkah bernomor — bukan dinding teks.</p>
+          <div class="tags"><span class="tag lime">rapi</span><span class="tag">markdown</span></div>
+        </div>
+        <div class="bcard rv" data-d="1">
+          <span class="n">02 / Kejujuran</span>
+          <h4>Batas dinyatakan</h4>
+          <p>Kalau data tidak ada, LENA AI bilang tidak ada. Tidak mengarang angka demi terlihat lengkap.</p>
+          <div class="tags"><span class="tag blue">akurasi</span></div>
+        </div>
+        <div class="bcard rv" data-d="2">
+          <span class="n">03 / Keluaran</span>
+          <h4>Multi-format</h4>
+          <p>Teks, tabel, kode, diagram, kuis interaktif, sampai dokumen siap diekspor menjadi PDF.</p>
+          <div class="tags"><span class="tag lime">kode</span><span class="tag">dokumen</span></div>
+        </div>
+        <div class="bcard rv" data-d="3">
+          <span class="n">04 / Nada</span>
+          <h4>Panjang mengikuti soal</h4>
+          <p>Ringkas untuk pertanyaan sederhana, mendalam untuk masalah yang rumit.</p>
+          <div class="tags"><span class="tag">adaptif</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap darkband">
+    <div class="band-head">
+      <div>
+        <p class="eyebrow">Sorotan</p>
+        <h2>Tiga hal yang sering diminta</h2>
+        <p>Pola paling umum dari pengguna LENA AI setiap hari.</p>
+      </div>
+      <a class="btn btn-glass" href="#kasus">Lihat studi kasus</a>
+    </div>
+    <div class="glassgrid">
+      <div class="glass rv">
+        <span class="gn">01 / MENULIS</span>
+        <h3>Dari catatan acak ke naskah</h3>
+        <p>Kerangka, penulisan, penyuntingan, lalu penyesuaian nada untuk audiens tertentu.</p>
+      </div>
+      <div class="glass rv" data-d="1">
+        <span class="gn">02 / MEMBANGUN</span>
+        <h3>Satu file, langsung jalan</h3>
+        <p>Demo HTML mandiri atau komponen React yang bisa dipreview sebelum masuk ke repo.</p>
+      </div>
+      <div class="glass rv" data-d="2">
+        <span class="gn">03 / BELAJAR</span>
+        <h3>Latihan yang tidak bisa ditebak</h3>
+        <p>Soal pilihan ganda dan esai dengan kunci tersembunyi serta pembahasan per butir.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="sheet dark">
+      <div class="sh-head">
+        <span class="sh-num">10</span>
+        <div>
+          <p class="eyebrow">Peta situs</p>
+          <h2>Sepuluh halaman, satu alur</h2>
+        </div>
+      </div>
+      <div class="grid">
+        <a class="bcard" href="#tentang" style="text-decoration:none;color:inherit"><span class="n">02</span><h4>Tentang</h4><p>Filosofi, prinsip, dan posisi LENA AI.</p></a>
+        <a class="bcard" href="#kemampuan" style="text-decoration:none;color:inherit"><span class="n">03</span><h4>Kemampuan</h4><p>Dua belas kapabilitas dalam empat kategori.</p></a>
+        <a class="bcard" href="#alur" style="text-decoration:none;color:inherit"><span class="n">04</span><h4>Alur</h4><p>Dari permintaan ke hasil, langkah demi langkah.</p></a>
+        <a class="bcard" href="#kasus" style="text-decoration:none;color:inherit"><span class="n">05</span><h4>Kasus</h4><p>Tiga pekerjaan nyata dan pola penyelesaiannya.</p></a>
+        <a class="bcard" href="#teknologi" style="text-decoration:none;color:inherit"><span class="n">06</span><h4>Teknologi</h4><p>Lapisan sistem dan prinsip rekayasa.</p></a>
+        <a class="bcard" href="#harga" style="text-decoration:none;color:inherit"><span class="n">07</span><h4>Harga</h4><p>Tiga tingkat akses dengan perbandingan.</p></a>
+        <a class="bcard" href="#rilis" style="text-decoration:none;color:inherit"><span class="n">08</span><h4>Rilis</h4><p>Riwayat versi dan catatan perubahan.</p></a>
+        <a class="bcard" href="#faq" style="text-decoration:none;color:inherit"><span class="n">09</span><h4>FAQ</h4><p>Dua belas pertanyaan, bisa dicari.</p></a>
+        <a class="bcard" href="#kontak" style="text-decoration:none;color:inherit"><span class="n">10</span><h4>Kontak</h4><p>Formulir, kanal, dan panduan menulis pesan.</p></a>
+        <a class="bcard lime" href="#kemampuan" style="text-decoration:none;color:inherit"><span class="n">→</span><h4>Mulai dari sini</h4><p>Kalau bingung, buka halaman kemampuan dulu.</p></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 02 · TENTANG
+     ============================================================ -->
+<section class="page" id="tentang">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">02 / Tentang</p>
+        <h1>Apa itu<br>LENA AI</h1>
+        <p class="ph-lede">
+          Sebuah asisten yang dibangun untuk berpikir jernih sebelum menjawab.
+          Model yang menjalankannya: LENA 2.7-PRO, dengan penekanan pada struktur,
+          konsistensi bahasa, dan kejujuran soal ketidakpastian.
+        </p>
+      </div>
+      <div class="ph-meta"><b>02</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">02</span>
+        <div>
+          <p class="eyebrow dark">Filosofi</p>
+          <h2>Jelas dulu, panjang kemudian</h2>
+        </div>
+      </div>
+
+      <p class="lead">
+        Setiap permintaan dibaca sebagai masalah yang perlu dipahami: apa yang kamu minta,
+        konteks apa yang sudah kamu berikan, dan seperti apa hasil yang benar-benar berguna bagimu.
+        Baru setelah itu jawaban disusun.
+      </p>
+
+      <h3>Tiga prinsip kerja</h3>
+      <div class="grid">
+        <div class="bcard lime rv"><span class="n">01</span><h4>Kesimpulan lebih dulu</h4><p>Jawaban dibuka dengan inti, detail menyusul. Kamu bisa berhenti membaca kapan saja dan tetap paham.</p></div>
+        <div class="bcard rv" data-d="1"><span class="n">02</span><h4>Tidak mengarang</h4><p>Angka, tanggal, dan kutipan yang tidak diberikan tidak akan diciptakan. Ketidakpastian disebut apa adanya.</p></div>
+        <div class="bcard rv" data-d="2"><span class="n">03</span><h4>Hasil harus bisa dipakai</h4><p>Format akhir disesuaikan kebutuhan: tabel untuk perbandingan, kode untuk dijalankan, dokumen untuk dibagikan.</p></div>
+      </div>
+
+      <hr class="rule">
+
+      <h3>Yang LENA AI bukan</h3>
+      <div class="grid">
+        <div class="bcard darkink rv"><span class="n">A</span><h4>Bukan mesin pencari</h4><p>Tidak menelusuri web dan tidak mengklaim berita terkini.</p></div>
+        <div class="bcard darkink rv" data-d="1"><span class="n">B</span><h4>Bukan sumber kepastian mutlak</h4><p>Untuk hal medis, hukum, dan finansial, tetap perlu verifikasi di sumber resmi.</p></div>
+        <div class="bcard darkink rv" data-d="2"><span class="n">C</span><h4>Bukan pengganti penilaianmu</h4><p>LENA AI membantu menyusun dan memeriksa. Keputusan akhir tetap milikmu.</p></div>
+      </div>
+
+      <h3>Untuk siapa</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Profil</th><th>Yang biasanya dikerjakan</th><th>Halaman lanjutan</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Penulis</strong></td><td>Draf artikel, ringkasan riset, penyuntingan gaya bahasa</td><td>Kemampuan</td></tr>
+            <tr><td><strong>Developer</strong></td><td>Menulis kode, menelusuri bug, demo web satu file</td><td>Teknologi</td></tr>
+            <tr><td><strong>Pelajar</strong></td><td>Penjelasan konsep, latihan soal interaktif</td><td>Kemampuan</td></tr>
+            <tr><td><strong>Tim produk</strong></td><td>Spesifikasi, dokumen rapat, tabel perbandingan</td><td>Kasus</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wrap darkband" style="padding:0">
+      <div class="glassgrid">
+        <div class="glass rv">
+          <span class="gn">ASAL</span>
+          <h3>Kenapa dibuat</h3>
+          <p>Karena jawaban AI yang panjang belum tentu berguna. Yang dibutuhkan adalah struktur, kejelasan, dan batas yang jujur.</p>
+        </div>
+        <div class="glass rv" data-d="1">
+          <span class="gn">ARAH</span>
+          <h3>Ke mana arahnya</h3>
+          <p>Menjadi ruang kerja tunggal: berpikir, menulis, membangun, dan belajar tanpa berpindah alat.</p>
+        </div>
+        <div class="glass rv" data-d="2">
+          <span class="gn">SIKAP</span>
+          <h3>Bagaimana bersikap</h3>
+          <p>Tenang, langsung, tanpa berlebihan. Tidak menjual kepastian, tidak memperpanjang yang sudah jelas.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 03 · KEMAMPUAN
+     ============================================================ -->
+<section class="page" id="kemampuan">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">03 / Kemampuan</p>
+        <h1>Dua belas<br>kapabilitas</h1>
+        <p class="ph-lede">
+          Empat kategori besar, dua belas pekerjaan konkret. Pilih kategori untuk melihat
+          apa yang bisa dikerjakan sekarang dan format keluaran yang dihasilkan.
+        </p>
+      </div>
+      <div class="ph-meta"><b>03</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">03</span>
+        <div>
+          <p class="eyebrow dark">Katalog</p>
+          <h2>Pilih kategori</h2>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="Kategori kemampuan">
+        <button class="tab active" data-tab="tulis" role="tab" aria-selected="true">Tulis</button>
+        <button class="tab" data-tab="bangun" role="tab" aria-selected="false">Bangun</button>
+        <button class="tab" data-tab="belajar" role="tab" aria-selected="false">Belajar</button>
+        <button class="tab" data-tab="analisis" role="tab" aria-selected="false">Analisis</button>
+      </div>
+
+      <div class="tabpane active" id="tab-tulis" role="tabpanel">
+        <div class="grid">
+          <div class="bcard"><span class="n">01</span><h4>Menulis dari nol</h4><p>Artikel, naskah, caption, email — mulai dari kerangka lalu dikembangkan bagian demi bagian.</p><div class="tags"><span class="tag lime">teks</span></div></div>
+          <div class="bcard"><span class="n">02</span><h4>Menyunting</h4><p>Memperbaiki nada, memotong kalimat berulang, dan menyesuaikan gaya untuk audiens tertentu.</p><div class="tags"><span class="tag">gaya</span></div></div>
+          <div class="bcard"><span class="n">03</span><h4>Merangkum</h4><p>Memadatkan dokumen panjang tanpa kehilangan keputusan penting dan tindak lanjut.</p><div class="tags"><span class="tag">ringkas</span></div></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-bangun" role="tabpanel">
+        <div class="grid">
+          <div class="bcard"><span class="n">04</span><h4>Menulis kode</h4><p>Fungsi, komponen, skrip. Selalu dalam blok berpagar dengan label bahasa yang benar.</p><div class="tags"><span class="tag lime">kode</span></div></div>
+          <div class="bcard"><span class="n">05</span><h4>Menelusuri masalah</h4><p>Membaca pesan galat, mempersempit penyebab, mengusulkan perbaikan yang bisa diuji.</p><div class="tags"><span class="tag blue">debug</span></div></div>
+          <div class="bcard"><span class="n">06</span><h4>Demo antarmuka</h4><p>Satu file HTML mandiri atau komponen React yang bisa langsung dipreview.</p><div class="tags"><span class="tag">ui</span></div></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-belajar" role="tabpanel">
+        <div class="grid">
+          <div class="bcard"><span class="n">07</span><h4>Menjelaskan konsep</h4><p>Dari analogi sederhana sampai penurunan rumus, sesuai tingkat pemahaman yang kamu sebutkan.</p><div class="tags"><span class="tag lime">pemahaman</span></div></div>
+          <div class="bcard"><span class="n">08</span><h4>Latihan soal</h4><p>Pilihan ganda dan esai, kunci tersembunyi, pembahasan per butir, plus rubrik untuk esai.</p><div class="tags"><span class="tag">kuis</span></div></div>
+          <div class="bcard"><span class="n">09</span><h4>Modul belajar</h4><p>Dokumen bertahap: tujuan, materi, contoh, latihan, rangkuman — siap diekspor PDF.</p><div class="tags"><span class="tag blue">dokumen</span></div></div>
+        </div>
+      </div>
+
+      <div class="tabpane" id="tab-analisis" role="tabpanel">
+        <div class="grid">
+          <div class="bcard"><span class="n">10</span><h4>Membandingkan opsi</h4><p>Kriteria eksplisit, tabel berbobot, dan rekomendasi yang menyebut asumsinya.</p><div class="tags"><span class="tag lime">tabel</span></div></div>
+          <div class="bcard"><span class="n">11</span><h4>Memetakan risiko</h4><p>Daftar risiko, dampak, kemungkinan, dan mitigasi — tanpa angka karangan.</p><div class="tags"><span class="tag blue">strategi</span></div></div>
+          <div class="bcard"><span class="n">12</span><h4>Menyusun laporan</h4><p>Ringkasan eksekutif, temuan, tabel pendukung, dan lampiran metodologi.</p><div class="tags"><span class="tag">laporan</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sh-head">
+        <span class="sh-num">!</span>
+        <div>
+          <p class="eyebrow dark">Batas</p>
+          <h2>Yang tidak dilakukan</h2>
+        </div>
+      </div>
+      <p class="lead">Menyebut batas bukan kelemahan. Ini yang membuat sisanya bisa dipercaya.</p>
+      <ul class="brut">
+        <li>Tidak menelusuri tautan atau membaca halaman web secara langsung.</li>
+        <li>Tidak menyimpan percakapan sebagai memori permanen antar sesi.</li>
+        <li>Tidak mengklaim harga pasar, skor, atau statistik real-time tanpa data yang diberikan.</li>
+        <li>Tidak membuat tautan gambar palsu — gambar dibuat lewat fitur gambar di aplikasi.</li>
+      </ul>
+
+      <h3>Format keluaran</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Kebutuhan</th><th>Format</th><th>Contoh permintaan</th></tr></thead>
+          <tbody>
+            <tr><td>Perbandingan</td><td>Tabel Markdown</td><td>"Bandingkan tiga paket ini dalam tabel"</td></tr>
+            <tr><td>Kode</td><td>Blok berpagar + label</td><td>"Tulis fungsi validasi email dalam JS"</td></tr>
+            <tr><td>Dokumen</td><td>Markdown siap PDF</td><td>"Buat proposal 5 halaman, ada tabel"</td></tr>
+            <tr><td>Latihan</td><td>Kuis interaktif</td><td>"Buat 10 soal tentang fotosintesis"</td></tr>
+            <tr><td>Alur</td><td>Diagram Mermaid</td><td>"Gambarkan alur onboarding pengguna"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 04 · ALUR
+     ============================================================ -->
+<section class="page" id="alur">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">04 / Alur</p>
+        <h1>Dari satu<br>kalimat ke hasil</h1>
+        <p class="ph-lede">
+          Empat langkah yang selalu terjadi meski tidak selalu terlihat, ditambah anatomi
+          permintaan yang baik agar hasilnya tidak perlu banyak revisi.
+        </p>
+      </div>
+      <div class="ph-meta"><b>04</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">04</span>
+        <div>
+          <p class="eyebrow dark">Proses</p>
+          <h2>Empat langkah</h2>
+        </div>
+      </div>
+
+      <div class="steps">
+        <div class="step"><div class="sn">1</div><div class="sb"><b>Baca niat</b><span>Menentukan apa yang sebenarnya diminta: penjelasan, eksekusi, koreksi, atau perbandingan.</span></div></div>
+        <div class="step"><div class="sn">2</div><div class="sb"><b>Susun rencana</b><span>Memilih struktur jawaban dan format akhir yang paling berguna untuk kebutuhanmu.</span></div></div>
+        <div class="step"><div class="sn">3</div><div class="sb"><b>Kerjakan</b><span>Menulis, menghitung, menulis kode, atau menyusun tabel — dengan pemeriksaan ulang di tengah jalan.</span></div></div>
+        <div class="step"><div class="sn">4</div><div class="sb"><b>Rapikan</b><span>Memotong yang tidak perlu, menandai ketidakpastian, dan menutup dengan langkah lanjutan.</span></div></div>
+      </div>
+
+      <hr class="rule">
+
+      <h3>Anatomi permintaan yang baik</h3>
+      <div class="prompt-card">
+        <span class="pl"><span class="hl-a">Buat ringkasan rapat</span> ini <span class="hl-b">menjadi 5 poin dan tabel action item</span>,</span>
+        <span class="pl">untuk <span class="hl-c">manajer non-teknis</span>, bahasa Indonesia, maksimal 300 kata.</span>
+      </div>
+      <div class="legend">
+        <span><i class="la"></i> Tugas</span>
+        <span><i class="lb"></i> Format keluaran</span>
+        <span><i class="lc"></i> Audiens &amp; batasan</span>
+      </div>
+
+      <h3>Sebelum dan sesudah</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Permintaan</th><th>Yang terjadi</th><th>Hasil</th></tr></thead>
+          <tbody>
+            <tr><td>"Ringkas rapat ini"</td><td>Identifikasi topik, keputusan, tindak lanjut</td><td>Ringkasan + daftar action item</td></tr>
+            <tr><td>"Bikin landing page"</td><td>Pilih struktur, tema, lalu tulis satu file HTML</td><td>Demo yang bisa dipreview</td></tr>
+            <tr><td>"Buat 10 soal latihan"</td><td>Tentukan tingkat kesulitan dan verifikasi kunci</td><td>Kuis interaktif</td></tr>
+            <tr><td>"Laporan Q3"</td><td>Susun kerangka dokumen dan tabel pendukung</td><td>Dokumen siap PDF</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wrap darkband" style="padding:0">
+      <div class="glassgrid">
+        <div class="glass rv"><span class="gn">TIPS 01</span><h3>Sebutkan format akhir</h3><p>Tabel, poin, kode, atau dokumen. Satu kata tentang format menghemat satu putaran revisi.</p></div>
+        <div class="glass rv" data-d="1"><span class="gn">TIPS 02</span><h3>Sebutkan audiens</h3><p>Teknis, umum, atau manajemen. Nada dan kedalaman menyesuaikan sendiri.</p></div>
+        <div class="glass rv" data-d="2"><span class="gn">TIPS 03</span><h3>Tempelkan datanya</h3><p>Kalau ada angka, kirim angkanya. Jangan minta ditebak — hasilnya akan lebih jujur.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 05 · KASUS
+     ============================================================ -->
+<section class="page" id="kasus">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">05 / Kasus</p>
+        <h1>Tiga pekerjaan<br>nyata</h1>
+        <p class="ph-lede">
+          Pola kerja yang berulang: masalah, proses, dan bentuk hasil akhirnya.
+          Semua contoh bersifat ilustratif, bukan klaim hasil terukur.
+        </p>
+      </div>
+      <div class="ph-meta"><b>05</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">05</span>
+        <div>
+          <p class="eyebrow dark">Studi kasus</p>
+          <h2>Tiga pola penyelesaian</h2>
+        </div>
+      </div>
+
+      <div class="case rv">
+        <div class="case-top"><span class="idx">KASUS 01</span><h4>Dokumen internal dari catatan berserakan</h4></div>
+        <p>Tim punya catatan rapat dari berbagai sumber dengan format campur. Butuh satu dokumen rapi untuk dibagikan ke manajemen keesokan harinya.</p>
+        <div class="kv">
+          <b>Masalah</b><span>Informasi tersebar, tidak ada struktur, sulit dibaca cepat.</span>
+          <b>Proses</b><span>Pengelompokan tema, penyusunan bab, tabel ringkasan keputusan.</span>
+          <b>Hasil</b><span>Dokumen Markdown dengan ringkasan eksekutif, siap diekspor PDF.</span>
+          <b>Kunci</b><span>Format ditentukan sejak awal: poin untuk temuan, tabel untuk keputusan.</span>
+        </div>
+      </div>
+
+      <div class="case rv" data-d="1">
+        <div class="case-top"><span class="idx">KASUS 02</span><h4>Demo antarmuka untuk presentasi pagi</h4></div>
+        <p>Butuh contoh tampilan cepat untuk menunjukkan arah desain, tanpa menyentuh repo produksi.</p>
+        <div class="kv">
+          <b>Masalah</b><span>Waktu sempit, tidak ada desainer, presentasi butuh visual nyata.</span>
+          <b>Proses</b><span>Satu file HTML mandiri, tema dan tata letak ditentukan dalam satu instruksi.</span>
+          <b>Hasil</b><span>Halaman yang bisa langsung dipreview, lalu disalin ke repo.</span>
+          <b>Kunci</b><span>Tanpa dependensi eksternal agar tidak gagal saat dipresentasikan.</span>
+        </div>
+      </div>
+
+      <div class="case rv" data-d="2">
+        <div class="case-top"><span class="idx">KASUS 03</span><h4>Latihan soal dengan kunci tersembunyi</h4></div>
+        <p>Guru butuh soal latihan yang kuncinya tidak terlihat siswa, lengkap dengan pembahasan.</p>
+        <div class="kv">
+          <b>Masalah</b><span>Kunci jawaban sering ikut tercetak dan membuat latihan kehilangan makna.</span>
+          <b>Proses</b><span>Soal disusun dalam format kuis interaktif; kunci disimpan terpisah.</span>
+          <b>Hasil</b><span>Siswa menjawab dulu, kunci dan pembahasan muncul setelahnya.</span>
+          <b>Kunci</b><span>Rubrik untuk soal esai, supaya penilaian tidak subjektif.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="sheet dark">
+      <div class="sh-head">
+        <span class="sh-num">+</span>
+        <div>
+          <p class="eyebrow">Cakupan</p>
+          <h2>Pekerjaan harian lain</h2>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="bcard darkink"><h4>Spesifikasi produk</h4><p>Dari ide kasar ke dokumen dengan ruang lingkup, batasan, dan kriteria selesai.</p></div>
+        <div class="bcard darkink"><h4>Ringkasan riset</h4><p>Beberapa sumber diringkas menjadi poin yang bisa dibandingkan.</p></div>
+        <div class="bcard darkink"><h4>Email profesional</h4><p>Nada formal atau hangat, dengan pemisahan jelas antara fakta dan permintaan.</p></div>
+        <div class="bcard darkink"><h4>Dokumen kebijakan</h4><p>Struktur bertingkat: tujuan, ruang lingkup, aturan, pengecualian.</p></div>
+        <div class="bcard darkink"><h4>Materi presentasi</h4><p>Alur slide dan poin per slide, bukan teks panjang yang dibaca ulang.</p></div>
+        <div class="bcard darkink"><h4>Catatan belajar</h4><p>Rangkuman konsep dengan contoh dan daftar kesalahan umum.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 06 · TEKNOLOGI
+     ============================================================ -->
+<section class="page" id="teknologi">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">06 / Teknologi</p>
+        <h1>Lapisan<br>sistem</h1>
+        <p class="ph-lede">
+          Permintaanmu melewati lima lapisan sebelum menjadi jawaban. Setiap lapisan punya
+          tugas sempit, dan itu yang membuat hasilnya konsisten.
+        </p>
+      </div>
+      <div class="ph-meta"><b>06</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">06</span>
+        <div>
+          <p class="eyebrow dark">Arsitektur</p>
+          <h2>Dari permintaan ke jawaban</h2>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="layer"><b>01 · Antarmuka</b><span>chat · editor · pdf · kuis</span></div>
+        <div class="arrow">▼</div>
+        <div class="layer"><b>02 · Penafsir niat</b><span>tujuan · format · bahasa · batasan</span></div>
+        <div class="arrow">▼</div>
+        <div class="layer hl"><b>03 · Nalar LENA 2.7-PRO</b><span>rencana · pemeriksaan · struktur</span></div>
+        <div class="arrow">▼</div>
+        <div class="layer"><b>04 · Penyusun keluaran</b><span>teks · tabel · kode · dokumen</span></div>
+        <div class="arrow">▼</div>
+        <div class="layer alt"><b>05 · Pemeriksa akhir</b><span>konsistensi · kejujuran data · keamanan</span></div>
+      </div>
+
+      <h3>Spesifikasi ringkas</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Aspek</th><th>Detail</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Nama model</strong></td><td>LENA 2.7-PRO</td></tr>
+            <tr><td><strong>Produk</strong></td><td>LENA AI 1.0 — Think clearly. Create freely.</td></tr>
+            <tr><td><strong>Bahasa</strong></td><td>Mengikuti bahasa pengguna, termasuk campuran Indonesia–Inggris</td></tr>
+            <tr><td><strong>Format keluaran</strong></td><td>Markdown, tabel, kode, LaTeX, Mermaid, kuis JSON, dokumen PDF</td></tr>
+            <tr><td><strong>Akses web</strong></td><td>Tidak ada penelusuran langsung</td></tr>
+            <tr><td><strong>Memori</strong></td><td>Tidak permanen; konteks berlaku selama percakapan</td></tr>
+            <tr><td><strong>Gambar</strong></td><td>Melalui fitur gambar di aplikasi</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="wrap darkband" style="padding:0">
+      <div class="glassgrid">
+        <div class="glass rv"><span class="gn">PRINSIP 01</span><h3>Determinisme format</h3><p>Struktur jawaban stabil antar sesi. Isi menyesuaikan konteks, bentuknya bisa ditebak.</p></div>
+        <div class="glass rv" data-d="1"><span class="gn">PRINSIP 02</span><h3>Transparansi batas</h3><p>Ketidakpastian dinyatakan, bukan disembunyikan di balik kalimat yang terdengar yakin.</p></div>
+        <div class="glass rv" data-d="2"><span class="gn">PRINSIP 03</span><h3>Keamanan keluaran</h3><p>Kode selalu dalam blok berpagar dan berlabel; tidak ada tautan atau berkas palsu.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 07 · HARGA
+     ============================================================ -->
+<section class="page" id="harga">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">07 / Harga</p>
+        <h1>Tiga tingkat<br>akses</h1>
+        <p class="ph-lede">
+          Struktur harga bersifat ilustratif untuk keperluan tampilan produk.
+          Tidak ada biaya tersembunyi dan tidak ada penguncian fitur mendadak.
+        </p>
+      </div>
+      <div class="ph-meta"><b>07</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">07</span>
+        <div>
+          <p class="eyebrow dark">Paket</p>
+          <h2>Pilih siklus pembayaran</h2>
+        </div>
+      </div>
+
+      <div class="switch" role="group" aria-label="Siklus pembayaran">
+        <button class="sw active" data-cycle="m" aria-pressed="true">Bulanan</button>
+        <button class="sw" data-cycle="y" aria-pressed="false">Tahunan <em>Hemat 2 bulan</em></button>
+      </div>
+
+      <div class="pricegrid">
+        <div class="price">
+          <div class="pt">Starter</div>
+          <div class="amount">Rp<span data-m="0" data-y="0">0</span></div>
+          <small data-m="Selamanya gratis" data-y="Selamanya gratis">Selamanya gratis</small>
+          <ul>
+            <li>Percakapan harian</li>
+            <li>Format teks dan tabel</li>
+            <li>Kuis hingga 10 soal</li>
+            <li>Ekspor PDF dasar</li>
+          </ul>
+          <a class="pbtn" href="#kontak">Pilih Starter</a>
+        </div>
+
+        <div class="price hot">
+          <div class="pt">Pro</div>
+          <div class="amount">Rp<span data-m="99rb" data-y="990rb">99rb</span></div>
+          <small data-m="per bulan" data-y="per tahun">per bulan</small>
+          <ul>
+            <li>Semua fitur Starter</li>
+            <li>Konteks percakapan lebih panjang</li>
+            <li>Kode dan demo web</li>
+            <li>Dokumen multipage</li>
+            <li>Kuis hingga 20 soal</li>
+          </ul>
+          <a class="pbtn" href="#kontak">Pilih Pro</a>
+        </div>
+
+        <div class="price">
+          <div class="pt">Team</div>
+          <div class="amount">Rp<span data-m="249rb" data-y="2.49jt">249rb</span></div>
+          <small data-m="per kursi / bulan" data-y="per kursi / tahun">per kursi / bulan</small>
+          <ul>
+            <li>Semua fitur Pro</li>
+            <li>Ruang kerja bersama</li>
+            <li>Template dokumen tim</li>
+            <li>Riwayat versi dokumen</li>
+          </ul>
+          <a class="pbtn" href="#kontak">Pilih Team</a>
+        </div>
+      </div>
+
+      <h3>Perbandingan fitur</h3>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Fitur</th><th>Starter</th><th>Pro</th><th>Team</th></tr></thead>
+          <tbody>
+            <tr><td>Percakapan</td><td>Terbatas</td><td>Luas</td><td>Luas</td></tr>
+            <tr><td>Kode dan demo web</td><td class="no">—</td><td class="ok">Ya</td><td class="ok">Ya</td></tr>
+            <tr><td>Dokumen PDF</td><td>Dasar</td><td class="ok">Penuh</td><td class="ok">Penuh</td></tr>
+            <tr><td>Kuis interaktif</td><td>10 soal</td><td>20 soal</td><td>20 soal</td></tr>
+            <tr><td>Kolaborasi tim</td><td class="no">—</td><td class="no">—</td><td class="ok">Ya</td></tr>
+            <tr><td>Riwayat versi</td><td class="no">—</td><td class="no">—</td><td class="ok">Ya</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p style="font-size:12.5px;color:#5d5d66;margin-top:16px">
+        Catatan: angka di halaman ini adalah contoh tampilan, bukan penawaran komersial.
+        Untuk penggunaan nyata, rujuk ketentuan resmi produk.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 08 · RILIS
+     ============================================================ -->
+<section class="page" id="rilis">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">08 / Rilis</p>
+        <h1>Riwayat<br>versi</h1>
+        <p class="ph-lede">
+          Bagaimana LENA 2.7-PRO terbentuk: dari jawaban yang panjang menjadi jawaban
+          yang terstruktur, dan akhirnya menjadi ruang kerja yang utuh.
+        </p>
+      </div>
+      <div class="ph-meta"><b>08</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">08</span>
+        <div>
+          <p class="eyebrow dark">Catatan perubahan</p>
+          <h2>Empat tonggak</h2>
+        </div>
+      </div>
+
+      <div class="rel latest">
+        <div class="rel-h"><span class="ver">2.7-PRO</span><span class="date">18 November 2026</span></div>
+        <h4>Ruang kerja tunggal</h4>
+        <ul>
+          <li>Format keluaran diperluas: kuis interaktif dan dokumen siap PDF.</li>
+          <li>Struktur jawaban dibuat lebih konsisten antar sesi.</li>
+          <li>Pemeriksaan akhir ditambahkan untuk menandai ketidakpastian.</li>
+          <li>Dukungan diagram Mermaid untuk alur dan arsitektur.</li>
+        </ul>
+      </div>
+
+      <div class="rel">
+        <div class="rel-h"><span class="ver">2.6</span><span class="date">2 Agustus 2026</span></div>
+        <h4>Kode dan demo</h4>
+        <ul>
+          <li>Blok kode selalu berlabel bahasa.</li>
+          <li>Dukungan demo HTML satu file dan komponen React.</li>
+          <li>Pemeriksaan sintaks sebelum keluaran dikirim.</li>
+        </ul>
+      </div>
+
+      <div class="rel">
+        <div class="rel-h"><span class="ver">2.5</span><span class="date">20 April 2026</span></div>
+        <h4>Struktur dan tabel</h4>
+        <ul>
+          <li>Tabel menjadi format bawaan untuk data dengan tiga atribut atau lebih.</li>
+          <li>Kesimpulan dipindahkan ke awal jawaban.</li>
+          <li>Panjang jawaban menyesuaikan kompleksitas pertanyaan.</li>
+        </ul>
+      </div>
+
+      <div class="rel">
+        <div class="rel-h"><span class="ver">2.0</span><span class="date">11 Oktober 2025</span></div>
+        <h4>Fondasi</h4>
+        <ul>
+          <li>Konsistensi bahasa: menjawab dalam bahasa pengguna.</li>
+          <li>Prinsip kejujuran data: tidak mengarang angka.</li>
+          <li>Nada tenang, tanpa pembuka berlebihan.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sheet">
+      <div class="sh-head">
+        <span class="sh-num">#</span>
+        <div>
+          <p class="eyebrow dark">Penomoran</p>
+          <h2>Cara membaca versi</h2>
+        </div>
+      </div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Perubahan</th><th>Arti</th><th>Contoh</th></tr></thead>
+          <tbody>
+            <tr><td>Angka besar</td><td>Perubahan arah produk</td><td>2.0 → 2.5</td></tr>
+            <tr><td>Angka kecil</td><td>Penambahan kemampuan</td><td>2.5 → 2.6</td></tr>
+            <tr><td>Akhiran</td><td>Kematangan dan penyempurnaan</td><td>2.7 → 2.7-PRO</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 09 · FAQ
+     ============================================================ -->
+<section class="page" id="faq">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">09 / FAQ</p>
+        <h1>Pertanyaan<br>yang sering muncul</h1>
+        <p class="ph-lede">
+          Dua belas pertanyaan, bisa dicari atau disaring berdasarkan kategori.
+          Kalau tidak ada jawabannya, halaman kontak menunggu.
+        </p>
+      </div>
+      <div class="ph-meta"><b>09</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">09</span>
+        <div>
+          <p class="eyebrow dark">Cari jawaban</p>
+          <h2>Ketikan kata kunci</h2>
+        </div>
+      </div>
+
+      <div class="faq-tools">
+        <input class="search" id="faqSearch" type="search" placeholder="Cari: gambar, pdf, memori, harga..." aria-label="Cari pertanyaan">
+        <div class="chips" id="faqChips">
+          <button class="chip active" data-cat="all">Semua</button>
+          <button class="chip" data-cat="produk">Produk</button>
+          <button class="chip" data-cat="fitur">Fitur</button>
+          <button class="chip" data-cat="batas">Batas</button>
+          <button class="chip" data-cat="akun">Akun</button>
+        </div>
+      </div>
+
+      <div id="faqList">
+        <details class="faq" data-cat="fitur" open>
+          <summary>Apakah LENA AI bisa membuat gambar?</summary>
+          <div class="fa">Bisa, lewat fitur gambar di aplikasi. Tulis "Buatkan gambar ..." atau tekan tombol gambar di kolom input. LENA AI tidak akan pernah menampilkan tautan gambar palsu.</div>
+        </details>
+        <details class="faq" data-cat="batas">
+          <summary>Apakah bisa mengakses internet?</summary>
+          <div class="fa">Tidak. LENA AI tidak menelusuri web secara langsung. Kalau butuh data terbaru, sebutkan sumbernya atau minta bantuan menyusun daftar hal yang perlu diverifikasi.</div>
+        </details>
+        <details class="faq" data-cat="fitur">
+          <summary>Bagaimana cara membuat dokumen PDF?</summary>
+          <div class="fa">Minta dokumen dalam format Markdown dengan satu judul utama, lalu tekan tombol PDF di bawah jawaban. Dokumen akan dipaginasi otomatis dengan heading, tabel, dan daftar yang rapi.</div>
+        </details>
+        <details class="faq" data-cat="produk">
+          <summary>Apakah jawaban bisa salah?</summary>
+          <div class="fa">Ya. LENA AI bisa keliru, terutama untuk hal yang berubah cepat atau sangat spesifik. Selalu verifikasi informasi penting seperti medis, hukum, dan finansial di sumber resmi.</div>
+        </details>
+        <details class="faq" data-cat="produk">
+          <summary>Bahasa apa saja yang didukung?</summary>
+          <div class="fa">LENA AI mengikuti bahasa yang kamu pakai. Campuran Indonesia–Inggris juga bisa, dan jawaban akan menyesuaikan tanpa berpindah bahasa di tengah paragraf.</div>
+        </details>
+        <details class="faq" data-cat="akun">
+          <summary>Apakah percakapan disimpan?</summary>
+          <div class="fa">LENA AI tidak punya memori permanen antar sesi. Konteks hanya berlaku di dalam percakapan yang sedang berjalan, dan tidak terbawa ke sesi berikutnya.</div>
+        </details>
+        <details class="faq" data-cat="fitur">
+          <summary>Bisa dipakai untuk tugas sekolah?</summary>
+          <div class="fa">Bisa, dan paling berguna untuk latihan soal interaktif dengan pembahasan. Gunakan sebagai alat bantu memahami materi, bukan pengganti proses belajar.</div>
+        </details>
+        <details class="faq" data-cat="fitur">
+          <summary>Apakah bisa menulis kode program?</summary>
+          <div class="fa">Bisa, dalam berbagai bahasa. Kode selalu ditulis dalam blok berpagar dengan label bahasa, dan penjelasan diletakkan di luar blok kode.</div>
+        </details>
+        <details class="faq" data-cat="batas">
+          <summary>Kenapa LENA AI menolak sebagian permintaan?</summary>
+          <div class="fa">Umumnya karena permintaan menyangkut klaim yang tidak bisa diverifikasi, data yang tidak tersedia, atau hal yang berpotensi merugikan. Penolakan biasanya disertai alternatif yang lebih aman.</div>
+        </details>
+        <details class="faq" data-cat="akun">
+          <summary>Apakah harga di halaman ini mengikat?</summary>
+          <div class="fa">Tidak. Angka pada halaman harga bersifat ilustratif untuk tampilan produk. Untuk ketentuan nyata, rujuk dokumen resmi yang berlaku.</div>
+        </details>
+        <details class="faq" data-cat="batas">
+          <summary>Bagaimana menangani topik medis atau hukum?</summary>
+          <div class="fa">LENA AI dapat membantu menyusun pertanyaan dan merangkum informasi yang kamu berikan, tetapi tidak menggantikan konsultasi profesional. Selalu periksa ke tenaga ahli.</div>
+        </details>
+        <details class="faq" data-cat="produk">
+          <summary>Apa arti nama 2.7-PRO?</summary>
+          <div class="fa">Angka 2.7 menandai generasi model, sedangkan akhiran PRO menandakan tingkat kematangan: format keluaran lengkap, pemeriksaan akhir, dan dukungan dokumen penuh.</div>
+        </details>
+        <div class="empty-faq" id="faqEmpty">Tidak ada pertanyaan yang cocok. Coba kata kunci lain atau buka halaman kontak.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     HALAMAN 10 · KONTAK
+     ============================================================ -->
+<section class="page" id="kontak">
+  <div class="wrap">
+    <div class="phead">
+      <div>
+        <p class="eyebrow">10 / Kontak</p>
+        <h1>Mulai<br>percakapan</h1>
+        <p class="ph-lede">
+          Ceritakan apa yang ingin dikerjakan. Semakin spesifik permintaannya,
+          semakin sedikit putaran revisi yang dibutuhkan.
+        </p>
+      </div>
+      <div class="ph-meta"><b>10</b><span>Dari 10 halaman</span></div>
+    </div>
+
+    <div class="sheet" style="margin-top:26px">
+      <div class="sh-head">
+        <span class="sh-num">10</span>
+        <div>
+          <p class="eyebrow dark">Formulir</p>
+          <h2>Tulis kebutuhanmu</h2>
+        </div>
+      </div>
+
+      <div class="contact-grid">
+        <form class="form" id="contactForm" novalidate>
+          <div class="field">
+            <label for="nama">Nama</label>
+            <input id="nama" name="nama" type="text" placeholder="Nama kamu" required>
+            <span class="err">Wajib diisi</span>
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" placeholder="nama@email.com" required>
+            <span class="err">Format email belum benar</span>
+          </div>
+          <div class="field">
+            <label for="topik">Topik</label>
+            <select id="topik" name="topik">
+              <option>Dokumen</option>
+              <option>Kode dan demo</option>
+              <option>Belajar dan kuis</option>
+              <option>Analisis dan laporan</option>
+              <option>Lainnya</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="pesan">Pesan</label>
+            <textarea id="pesan" name="pesan" rows="5" placeholder="Contoh: Buat ringkasan 5 poin dari catatan ini, lalu tabel action item untuk manajer non-teknis." required></textarea>
+            <span class="err">Minimal 12 karakter</span>
+          </div>
+          <button class="btn btn-blue" type="submit">Kirim pesan</button>
+          <div class="msg" id="formMsg">Terkirim — ini formulir demo, data tidak dikirim ke server mana pun.</div>
+        </form>
+
+        <div>
+          <div class="aside-card">
+            <h4>Kanal</h4>
+            <div class="kv">
+              <div><b>Produk</b><span>LENA AI 1.0</span></div>
+              <div><b>Model</b><span>LENA 2.7-PRO</span></div>
+              <div><b>Bahasa</b><span>Indonesia / Inggris</span></div>
+              <div><b>Respon</b><span>Segera dalam sesi</span></div>
+            </div>
+          </div>
+          <div class="aside-card">
+            <h4>Sebelum mengirim</h4>
+            <p>Sebutkan format akhir yang diinginkan, audiens yang akan membaca, dan batasan panjang. Kalau ada data, tempelkan datanya.</p>
+          </div>
+          <div class="aside-card" style="background:var(--lime)">
+            <h4>Cara cepat</h4>
+            <p>Buka aplikasi, tulis permintaan langsung di kolom chat. Formulir ini hanya untuk demonstrasi antarmuka.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<a class="chat-ai-float" href="https://lena-ai-2-5.lovable.app/" aria-label="Buka situs resmi LENA AI untuk chat">Chat AI <span aria-hidden="true">↗</span></a>
+
+<footer>
+  <div class="fwrap">
+    <p class="fbig">Think clearly.<br>Create freely.</p>
+    <div class="fgrid">
+      <div class="fcol">
+        <h5>Produk</h5>
+        <a href="#home">Beranda</a>
+        <a href="#kemampuan">Kemampuan</a>
+        <a href="#teknologi">Teknologi</a>
+        <a href="#harga">Harga</a>
+      </div>
+      <div class="fcol">
+        <h5>Belajar</h5>
+        <a href="#alur">Alur kerja</a>
+        <a href="#kasus">Studi kasus</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div class="fcol">
+        <h5>Lainnya</h5>
+        <a href="#tentang">Tentang</a>
+        <a href="#rilis">Riwayat rilis</a>
+        <a href="#kontak">Kontak</a>
+      </div>
+      <div class="fcol">
+        <h5>Model</h5>
+        <a href="#teknologi">LENA 2.7-PRO</a>
+        <a href="#tentang">Prinsip kerja</a>
+        <a href="#faq">Batas kemampuan</a>
+      </div>
+    </div>
+    <div class="fbottom">
+      <small>LENA AI 1.0 · Model LENA 2.7-PRO<br>Dibuat untuk berpikir jernih dan berkarya bebas.</small>
+      <a class="top-btn" href="#home">Kembali ke atas ↑</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  var pages   = Array.prototype.slice.call(document.querySelectorAll('main > section.page'));
+  var topnav  = document.getElementById('topnav');
+  var subnav  = document.getElementById('subnav');
+  var subwrap = document.getElementById('subwrap');
+  var glider  = document.getElementById('glider');
+  var prog    = document.getElementById('prog');
+  var pills   = Array.prototype.slice.call(subnav.querySelectorAll('.pill'));
+  var tlinks  = Array.prototype.slice.call(document.querySelectorAll('.tlink'));
+
+  var LABELS = {
+    home:'Beranda', tentang:'Tentang', kemampuan:'Kemampuan', alur:'Alur',
+    kasus:'Kasus', teknologi:'Teknologi', harga:'Harga', rilis:'Rilis',
+    faq:'FAQ', kontak:'Kontak'
+  };
+
+  /* ---------- tinggi navbar ---------- */
+  function setNavHeight(){
+    document.documentElement.style.setProperty('--navh', topnav.offsetHeight + 'px');
+  }
+  setNavHeight();
+  window.addEventListener('resize', setNavHeight);
+  if (window.ResizeObserver) { new ResizeObserver(setNavHeight).observe(topnav); }
+
+  /* ---------- glider ---------- */
+  function moveGlider(){
+    var active = pills.filter(function(p){ return p.classList.contains('active'); })[0];
+    if (!active) return;
+    glider.style.width = active.offsetWidth + 'px';
+    glider.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+    var target = active.offsetLeft - (subnav.clientWidth - active.offsetWidth) / 2;
+    if (subnav.scrollWidth > subnav.clientWidth) {
+      subnav.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    }
+  }
+
+  /* ---------- reveal ---------- */
+  var io = null;
+  if ('IntersectionObserver' in window) {
+    io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+  }
+  function watchReveals(){
+    var items = document.querySelectorAll('.page.active .rv:not(.in)');
+    Array.prototype.forEach.call(items, function(el){
+      if (io) { io.observe(el); }
+      else { el.classList.add('in'); }
+    });
+  }
+  function revealNow(){
+    var items = document.querySelectorAll('.page.active .rv:not(.in)');
+    Array.prototype.forEach.call(items, function(el){
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.96) el.classList.add('in');
+    });
+  }
+
+  /* ---------- counter ---------- */
+  function runCounters(){
+    var nums = document.querySelectorAll('.page.active [data-count]:not([data-done])');
+    Array.prototype.forEach.call(nums, function(el){
+      el.setAttribute('data-done','1');
+      var end = parseInt(el.getAttribute('data-count'), 10) || 0;
+      if (end === 0) { el.textContent = '0'; return; }
+      var start = performance.now(), dur = 900;
+      function step(now){
+        var t = Math.min(1, (now - start) / dur);
+        var eased = 1 - Math.pow(1 - t, 3);
+        el.textContent = Math.round(end * eased);
+        if (t < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* ---------- animasi pop navbar ---------- */
+  function popNav(){
+    subwrap.classList.remove('pop');
+    void subwrap.offsetWidth;
+    subwrap.classList.add('pop');
+  }
+  subwrap.addEventListener('animationend', function(e){
+    if (e.animationName === 'navPop') subwrap.classList.remove('pop');
+  });
+
+  /* ---------- routing ---------- */
+  function route(){
+    var id = (location.hash || '').replace('#','') || 'home';
+    var target = document.getElementById(id);
+    if (!target || !target.classList.contains('page')) id = 'home';
+
+    pages.forEach(function(p){ p.classList.toggle('active', p.id === id); });
+
+    pills.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+    tlinks.forEach(function(a){
+      a.classList.toggle('active', a.getAttribute('href') === '#' + id);
+    });
+
+    document.title = 'LENA AI — ' + (LABELS[id] || 'Beranda');
+
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+
+    requestAnimationFrame(function(){
+      moveGlider();
+      popNav();
+      revealNow();
+      runCounters();
+      watchReveals();
+    });
+  }
+
+  window.addEventListener('hashchange', route);
+
+  /* ---------- progress ---------- */
+  function updateProgress(){
+    var doc = document.documentElement;
+    var max = doc.scrollHeight - window.innerHeight;
+    var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    prog.style.width = (p * 100) + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+
+  /* ---------- sorot kursor pada glass ---------- */
+  document.addEventListener('pointermove', function(e){
+    var g = e.target.closest ? e.target.closest('.glass, .subnav') : null;
+    if (!g) return;
+    var r = g.getBoundingClientRect();
+    g.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    g.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  }, { passive: true });
+
+  /* ---------- tab ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab[data-tab]'));
+  tabs.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      tabs.forEach(function(b){
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('.tabpane'), function(pane){
+        pane.classList.toggle('active', pane.id === 'tab-' + btn.getAttribute('data-tab'));
+      });
+      watchReveals();
+      revealNow();
+    });
+  });
+
+  /* ---------- harga ---------- */
+  var sws = Array.prototype.slice.call(document.querySelectorAll('.sw[data-cycle]'));
+  sws.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      sws.forEach(function(b){
+        var on = b === btn;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      var cycle = btn.getAttribute('data-cycle');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-m][data-y]'), function(el){
+        el.textContent = el.getAttribute('data-' + cycle);
+      });
+    });
+  });
+
+  /* ---------- FAQ ---------- */
+  var faqSearch = document.getElementById('faqSearch');
+  var faqChips  = Array.prototype.slice.call(document.querySelectorAll('#faqChips .chip'));
+  var faqItems  = Array.prototype.slice.call(document.querySelectorAll('details.faq'));
+  var faqEmpty  = document.getElementById('faqEmpty');
+  var currentCat = 'all';
+
+  function filterFaq(){
+    var q = (faqSearch && faqSearch.value ? faqSearch.value : '').toLowerCase().trim();
+    var shown = 0;
+    faqItems.forEach(function(d){
+      var okCat = currentCat === 'all' || d.getAttribute('data-cat') === currentCat;
+      var okQ = !q || d.textContent.toLowerCase().indexOf(q) !== -1;
+      var show = okCat && okQ;
+      d.style.display = show ? '' : 'none';
+      if (show) shown++;
+    });
+    if (faqEmpty) faqEmpty.classList.toggle('show', shown === 0);
+  }
+  if (faqSearch) {
+    faqSearch.addEventListener('input', filterFaq);
+  }
+  faqChips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      currentCat = chip.getAttribute('data-cat');
+      faqChips.forEach(function(c){ c.classList.toggle('active', c === chip); });
+      filterFaq();
+    });
+  });
+  filterFaq();
+
+  /* ---------- form ---------- */
+  var form = document.getElementById('contactForm');
+  if (form) {
+    var msg = document.getElementById('formMsg');
+    var emailRe = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+
+    function markField(input, bad){
+      var field = input.closest('.field');
+      if (field) field.classList.toggle('bad', bad);
+    }
+
+    form.addEventListener('submit', function(e){
+      e.preventDefault();
+      var nama  = form.querySelector('#nama');
+      var email = form.querySelector('#email');
+      var pesan = form.querySelector('#pesan');
+      var bad = false;
+
+      if (!nama.value.trim()) { markField(nama, true); bad = true; } else { markField(nama, false); }
+      if (!emailRe.test(email.value.trim())) { markField(email, true); bad = true; } else { markField(email, false); }
+      if (pesan.value.trim().length < 12) { markField(pesan, true); bad = true; } else { markField(pesan, false); }
+
+      if (bad) {
+        msg.classList.remove('show');
+        var firstBad = form.querySelector('.field.bad input, .field.bad textarea');
+        if (firstBad) firstBad.focus();
+        return;
+      }
+
+      msg.classList.add('show');
+      form.reset();
+      Array.prototype.forEach.call(form.querySelectorAll('.field.bad'), function(f){
+        f.classList.remove('bad');
+      });
+    });
+
+    Array.prototype.forEach.call(form.querySelectorAll('input, textarea'), function(input){
+      input.addEventListener('input', function(){ markField(input, false); });
+    });
+  }
+
+  /* ---------- keyboard ---------- */
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var cur = -1;
+    pages.forEach(function(p, i){ if (p.classList.contains('active')) cur = i; });
+    if (cur < 0) return;
+    var next = e.key === 'ArrowRight' ? Math.min(cur + 1, pages.length - 1) : Math.max(cur - 1, 0);
+    location.hash = '#' + pages[next].id;
+  });
+
+  /* ---------- start ---------- */
+  if (!location.hash) {
+    history.replaceState(null, '', '#home');
+  }
+  route();
+  updateProgress();
+  window.addEventListener('load', function(){
+    setNavHeight();
+    moveGlider();
+    updateProgress();
+  });
+})();
+</script>
+</body>
+</html>
